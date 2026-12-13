@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KrishiVaani · Voice Crop-Health Log (PS1)</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">KV</div>
+        <div>
+          <h1>KrishiVaani</h1>
+          <p class="subtitle">Voice Crop-Health Log · Gnani API Platform (PS1)</p>
+        </div>
+      </div>
+      <div id="apiStatusPill" class="status-pill status-demo">Checking API...</div>
+    </header>
+
+    <section class="controls-bar card">
+      <div class="control-group">
+        <label for="farmerSelect">Synthetic Farmer (Demo Only)</label>
+        <select id="farmerSelect"></select>
+      </div>
+      <div class="control-group">
+        <label for="languageSelect">Spoken Language</label>
+        <select id="languageSelect">
+          <option value="indic-auto" selected>Auto (Indic + English Code-Mix)</option>
+          <option value="hi-IN">Hindi (hi-IN)</option>
+          <option value="en-IN">English India (en-IN)</option>
+          <option value="bn-IN">Bengali (bn-IN)</option>
+          <option value="ta-IN">Tamil (ta-IN)</option>
+          <option value="te-IN">Telugu (te-IN)</option>
+          <option value="kn-IN">Kannada (kn-IN)</option>
+          <option value="mr-IN">Marathi (mr-IN)</option>
+          <option value="gu-IN">Gujarati (gu-IN)</option>
+          <option value="pa-IN">Punjabi (pa-IN)</option>
+          <option value="ml-IN">Malayalam (ml-IN)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="voiceSelect">Read-Back Voice (Timbre v3.0)</label>
+        <select id="voiceSelect">
+          <option value="Shivani" selected>Shivani (Warm Female)</option>
+          <option value="Prakash">Prakash (Clear Male)</option>
+          <option value="Lakshmi">Lakshmi (Female)</option>
+          <option value="Avinash">Avinash (Male)</option>
+        </select>
+      </div>
+      <div class="control-group control-actions">
+        <button id="newSessionBtn" class="btn btn-secondary" type="button">+ New Report</button>
+      </div>
+    </section>
+
+    <section id="escalationBanner" class="escalation-banner hidden" role="alert">
+      <div class="escalation-icon">!</div>
+      <div class="escalation-body">
+        <h2>OUTBREAK ESCALATION FLAGGED — CONTACT AGRICULTURE OFFICER NOW</h2>
+        <p id="escalationActionText"></p>
+        <ul id="escalationSignsList"></ul>
+        <p class="guideline-note" id="escalationGuidelineRef"></p>
+      </div>
+    </section>
+
+    <main class="main-grid">
+      <!-- Left Column: Push-to-Talk & Conversation -->
+      <section class="card ptt-panel">
+        <div class="ptt-header">
+          <div>
+            <h2>Field Voice Capture</h2>
+            <p class="hint">Hold button to speak (or tap Tap-Mode), outdoors with wind noise</p>
+          </div>
+          <label class="toggle-label">
+            <input type="checkbox" id="tapModeToggle" />
+            <span>Tap-to-Toggle</span>
+          </label>
+        </div>
+
+        <div class="ptt-stage">
+          <button id="pttButton" class="ptt-btn" type="button" aria-label="Push to talk">
+            <span class="ptt-mic">MIC</span>
+            <span id="pttLabel" class="ptt-label">HOLD TO SPEAK</span>
+          </button>
+          <div class="meter-wrap">
+            <div id="micLevelBar" class="meter-bar"></div>
+          </div>
+          <div id="liveTranscriptBox" class="live-transcript">
+            Press and speak in Hindi, Odia, Bengali, Tamil, Telugu, Kannada, Marathi, Gujarati, Punjabi, or English code-mix...
+          </div>
+        </div>
+
+        <form id="textFallbackForm" class="text-form">
+          <input
+            id="textInput"
+            type="text"
+            placeholder="Or type/paste farmer phrase (e.g. 'nahi, paanch acre')..."
+            autocomplete="off"
+          />
+          <button class="btn btn-primary" type="submit">Send</button>
+        </form>
+
+        <div class="demo-chips">
+          <span class="chips-title">Quick Judge Scenarios:</span>
+          <button type="button" class="chip" data-phrase="Dhan ki fasal mein do acre mein keede aur spots hain, teen hafte se, sowing 15 October, tillering stage">
+            1. Code-Mix Report
+          </button>
+          <button type="button" class="chip" data-phrase="nahi, paanch acre">
+            2. Voice Correction ("paanch acre")
+          </button>
+          <button type="button" class="chip chip-danger" data-phrase="Leaves yellowing across the whole plot and sudden wilting since yesterday">
+            3. Outbreak Alert
+          </button>
+          <button type="button" class="chip chip-danger" data-phrase="Poora khet mein tiddi aur pest swarm aa gaya hai">
+            4. Pest Swarm
+          </button>
+          <button type="button" class="chip" data-phrase="Koi dawai aur spray ka dose batao">
+            5. Guardrail Check (No Pesticide)
+          </button>
+        </div>
+
+        <div class="chat-log" id="chatLog"></div>
+      </section>
+
+      <!-- Right Column: Structured Field Report -->
+      <section class="card report-panel">
+        <div class="report-header">
+          <div>
+            <h2>Structured Crop Report</h2>
+            <p class="hint" id="sessionMeta">Session: — · Guardrail: No pesticides/doses</p>
+          </div>
+          <span id="reportStatusBadge" class="badge badge-collecting">Collecting</span>
+        </div>
+
+        <div class="progress-wrap">
+          <div id="progressBar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="progress-text" id="progressText">0 of 6 fields captured</div>
+
+        <dl class="fields-grid" id="fieldsGrid">
+          <div class="field-item" data-field="crop">
+            <dt>1. Crop</dt>
+            <dd id="val-crop" class="empty">Waiting for voice input...</dd>
+          </div>
+          <div class="field-item" data-field="sowing_date">
+            <dt>2. Sowing Date</dt>
+            <dd id="val-sowing_date" class="empty">Waiting for voice input...</dd>
+          </div>
+          <div class="field-item" data-field="growth_stage">
+            <dt>3. Growth Stage</dt>
+            <dd id="val-growth_stage" class="empty">Waiting for voice input...</dd>
+          </div>
+          <div class="field-item" data-field="symptom">
+            <dt>4. Symptom</dt>
+            <dd id="val-symptom" class="empty">Waiting for voice input...</dd>
+          </div>
+          <div class="field-item" data-field="area_affected">
+            <dt>5. Area Affected</dt>
+            <dd id="val-area_affected" class="empty">Waiting for voice input...</dd>
+          </div>
+          <div class="field-item" data-field="since_when">
+            <dt>6. Since When</dt>
+            <dd id="val-since_when" class="empty">Waiting for voice input...</dd>
+          </div>
+        </dl>
+
+        <div class="report-actions">
+          <button id="readbackBtn" class="btn btn-secondary" type="button">Read Report Aloud</button>
+          <button id="confirmBtn" class="btn btn-primary" type="button">Confirm &amp; Save Log</button>
+        </div>
+
+        <div class="guardrail-box">
+          <strong>Safety &amp; Compliance Guardrails Active:</strong>
+          Synthetic farmers only · No pesticide names, doses, or treatment advice ·
+          Escalation rules cited from ICAR-NRIIPM / DPPQS NPSS.
+        </div>
+      </section>
+    </main>
+
+    <section class="card reports-history">
+      <div class="history-header">
+        <h2>Logged Field Reports</h2>
+        <button id="refreshReportsBtn" class="btn btn-secondary btn-sm" type="button">Refresh</button>
+      </div>
+      <div id="reportsList" class="reports-list">
+        <p class="hint">No saved reports yet. Complete or trigger an escalation to save automatically.</p>
+      </div>
+    </section>
+  </div>
+
+  <audio id="ttsAudioPlayer" class="hidden"></audio>
+  <script src="/static/app.js"></script>
+</body>
+</html>
