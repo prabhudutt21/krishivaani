@@ -9,10 +9,10 @@ import logging
 from typing import Any
 
 import websockets
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.config import BASE_DIR, SYNTHETIC_FARMERS, settings
 from app.escalation import evaluate_escalation
@@ -30,12 +30,42 @@ from app.session_store import CropReport, FarmerSession, SessionStore
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("krishivaani")
 
-app = FastAPI(title="KrishiVaani - PS1 Voice Crop-Health Agent", version="1.0.0")
+app = FastAPI(
+    title="KrishiVaani - PS1 Voice Crop-Health Agent",
+    version="1.0.0",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+)
 store = SessionStore()
+
+MAX_AUDIO_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
 
 STATIC_DIR = BASE_DIR / "static"
 STATIC_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next) -> Response:
+    response = await call_next(request)
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=(self)"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self'; "
+        "style-src 'self'; "
+        "img-src 'self' data:; "
+        "media-src 'self' data: blob:; "
+        "connect-src 'self' ws: wss:; "
+        "frame-ancestors 'none'; "
+        "base-uri 'self'; "
+        "form-action 'self'"
+    )
+    return response
 
 
 class CreateSessionRequest(BaseModel):
@@ -44,22 +74,22 @@ class CreateSessionRequest(BaseModel):
 
 
 class TextTurnRequest(BaseModel):
-    session_id: str
-    transcript: str
-    language_code: str | None = None
+    session_id: str = Field(..., min_length=1, max_length=64)
+    transcript: str = Field(..., min_length=1, max_length=4000)
+    language_code: str | None = Field(default=None, max_length=32)
     include_tts: bool = True
-    tts_voice: str | None = None
+    tts_voice: str | None = Field(default=None, max_length=32)
 
 
 class ReadbackRequest(BaseModel):
     include_tts: bool = True
-    tts_voice: str | None = None
+    tts_voice: str | None = Field(default=None, max_length=32)
 
 
 class TtsRequest(BaseModel):
-    text: str
-    language_code: str = "hi-IN"
-    voice: str | None = None
+    text: str = Field(..., min_length=1, max_length=2000)
+    language_code: str = Field(default="hi-IN", max_length=32)
+    voice: str | None = Field(default=None, max_length=32)
 
 
 async def _process_utterance(
@@ -156,7 +186,7 @@ async def _process_utterance(
                 audio_base64 = base64.b64encode(wav_bytes).decode("ascii")
         except Exception as exc:
             logger.warning("TTS synthesis failed: %s", exc)
-            tts_error = str(exc)
+            tts_error = "Voice synthesis temporarily unavailable."
 
     return {
         "session": session.to_dict(),
@@ -175,6 +205,25 @@ async def _process_utterance(
 @app.get("/")
 async def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/robots.txt", include_in_schema=False)
+async def robots_txt(request: Request) -> PlainTextResponse:
+    base = str(request.base_url).rstrip("/")
+    body = f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {base}/sitemap.xml\n"
+    return PlainTextResponse(body)
+
+
+@app.get("/sitemap.xml", include_in_schema=False)
+async def sitemap_xml(request: Request) -> Response:
+    base = str(request.base_url).rstrip("/")
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"  <url><loc>{base}/</loc></url>\n"
+        "</urlset>\n"
+    )
+    return Response(content=xml, media_type="application/xml")
 
 
 @app.get("/api/health")
@@ -234,9 +283,11 @@ async def audio_turn(
     if not session:
         raise HTTPException(status_code=404, detail="Session not found.")
 
-    audio_bytes = await audio_file.read()
+    audio_bytes = await audio_file.read(MAX_AUDIO_UPLOAD_BYTES + 1)
     if not audio_bytes:
         raise HTTPException(status_code=400, detail="Empty audio recording.")
+    if len(audio_bytes) > MAX_AUDIO_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="Audio recording exceeds 10 MB limit.")
 
     stt_res = await transcribe_rest_prisma(
         audio_bytes=audio_bytes,
@@ -423,7 +474,7 @@ async def stt_websocket_proxy(websocket: WebSocket) -> None:
         try:
             await websocket.send_json({
                 "event": "error",
-                "message": str(exc),
+                "message": "Speech streaming interrupted; please try again.",
                 "transcript": combined,
             })
         except Exception:
