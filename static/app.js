@@ -377,12 +377,15 @@ async function loadReports() {
   const data = await res.json();
   const reports = data.reports || [];
   if (!reports.length) {
-    el.reportsList.innerHTML =
-      '<p class="hint">No saved reports yet. Complete or trigger an escalation to save automatically.</p>';
+    el.reportsList.replaceChildren();
+    const emptyMsg = document.createElement("p");
+    emptyMsg.className = "hint";
+    emptyMsg.textContent = "No saved reports yet. Complete or trigger an escalation to save automatically.";
+    el.reportsList.appendChild(emptyMsg);
     return;
   }
 
-  el.reportsList.innerHTML = "";
+  el.reportsList.replaceChildren();
   for (const r of reports) {
     const row = document.createElement("div");
     const escalated = r.escalation && r.escalation.triggered;
@@ -390,15 +393,27 @@ async function loadReports() {
 
     const left = document.createElement("div");
     const rep = r.report || {};
-    left.innerHTML = `
-      <strong>${r.report_id} · ${r.farmer_name}</strong><br/>
-      <span class="hint">Crop: ${rep.crop || "—"} | Stage: ${rep.growth_stage || "—"} | Area: ${rep.area_affected || "—"} | Since: ${rep.since_when || "—"}</span><br/>
-      <span class="hint">Symptom: ${rep.symptom || "—"}</span>
-    `;
+
+    const title = document.createElement("strong");
+    title.textContent = `${r.report_id || ""} · ${r.farmer_name || ""}`;
+
+    const metaLine = document.createElement("span");
+    metaLine.className = "hint";
+    metaLine.textContent = `Crop: ${rep.crop || "—"} | Stage: ${rep.growth_stage || "—"} | Area: ${rep.area_affected || "—"} | Since: ${rep.since_when || "—"}`;
+
+    const symptomLine = document.createElement("span");
+    symptomLine.className = "hint";
+    symptomLine.textContent = `Symptom: ${rep.symptom || "—"}`;
+
+    left.appendChild(title);
+    left.appendChild(document.createElement("br"));
+    left.appendChild(metaLine);
+    left.appendChild(document.createElement("br"));
+    left.appendChild(symptomLine);
 
     const right = document.createElement("span");
     right.className = `badge ${escalated ? "badge-escalated" : "badge-confirmed"}`;
-    right.textContent = escalated ? "FLAGGED: OUTBREAK" : r.status.toUpperCase();
+    right.textContent = escalated ? "FLAGGED: OUTBREAK" : String(r.status || "saved").toUpperCase();
 
     row.appendChild(left);
     row.appendChild(right);

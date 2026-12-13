@@ -2,8 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KrishiVaani · Voice Crop-Health Log (PS1)</title>
+  <meta
+    name="description"
+    content="KrishiVaani is a voice-first multilingual crop-health log and outbreak escalation assistant for farmers, built on the Gnani API Platform."
+  />
+  <link rel="canonical" href="/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="KrishiVaani · Voice Crop-Health Log for Farmers" />
+  <meta
+    property="og:description"
+    content="Multilingual Push-to-Talk crop-health reporting with voice read-back, voice corrections, and outbreak escalation alerts."
+  />
+  <meta property="og:image" content="/static/og-card.svg" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -19,52 +31,53 @@
       <div id="apiStatusPill" class="status-pill status-demo">Checking API...</div>
     </header>
 
-    <section class="controls-bar card">
-      <div class="control-group">
-        <label for="farmerSelect">Synthetic Farmer (Demo Only)</label>
-        <select id="farmerSelect"></select>
-      </div>
-      <div class="control-group">
-        <label for="languageSelect">Spoken Language</label>
-        <select id="languageSelect">
-          <option value="indic-auto" selected>Auto (Indic + English Code-Mix)</option>
-          <option value="hi-IN">Hindi (hi-IN)</option>
-          <option value="en-IN">English India (en-IN)</option>
-          <option value="bn-IN">Bengali (bn-IN)</option>
-          <option value="ta-IN">Tamil (ta-IN)</option>
-          <option value="te-IN">Telugu (te-IN)</option>
-          <option value="kn-IN">Kannada (kn-IN)</option>
-          <option value="mr-IN">Marathi (mr-IN)</option>
-          <option value="gu-IN">Gujarati (gu-IN)</option>
-          <option value="pa-IN">Punjabi (pa-IN)</option>
-          <option value="ml-IN">Malayalam (ml-IN)</option>
-        </select>
-      </div>
-      <div class="control-group">
-        <label for="voiceSelect">Read-Back Voice (Timbre v3.0)</label>
-        <select id="voiceSelect">
-          <option value="Shivani" selected>Shivani (Warm Female)</option>
-          <option value="Prakash">Prakash (Clear Male)</option>
-          <option value="Lakshmi">Lakshmi (Female)</option>
-          <option value="Avinash">Avinash (Male)</option>
-        </select>
-      </div>
-      <div class="control-group control-actions">
-        <button id="newSessionBtn" class="btn btn-secondary" type="button">+ New Report</button>
-      </div>
-    </section>
+    <main class="main-stack">
+      <section class="controls-bar card" aria-label="Farmer and language settings">
+        <div class="control-group">
+          <label for="farmerSelect">Synthetic Farmer (Demo Only)</label>
+          <select id="farmerSelect"></select>
+        </div>
+        <div class="control-group">
+          <label for="languageSelect">Spoken Language</label>
+          <select id="languageSelect">
+            <option value="indic-auto" selected>Auto (Indic + English Code-Mix)</option>
+            <option value="hi-IN">Hindi (hi-IN)</option>
+            <option value="en-IN">English India (en-IN)</option>
+            <option value="bn-IN">Bengali (bn-IN)</option>
+            <option value="ta-IN">Tamil (ta-IN)</option>
+            <option value="te-IN">Telugu (te-IN)</option>
+            <option value="kn-IN">Kannada (kn-IN)</option>
+            <option value="mr-IN">Marathi (mr-IN)</option>
+            <option value="gu-IN">Gujarati (gu-IN)</option>
+            <option value="pa-IN">Punjabi (pa-IN)</option>
+            <option value="ml-IN">Malayalam (ml-IN)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="voiceSelect">Read-Back Voice (Timbre v3.0)</label>
+          <select id="voiceSelect">
+            <option value="Shivani" selected>Shivani (Warm Female)</option>
+            <option value="Prakash">Prakash (Clear Male)</option>
+            <option value="Lakshmi">Lakshmi (Female)</option>
+            <option value="Avinash">Avinash (Male)</option>
+          </select>
+        </div>
+        <div class="control-group control-actions">
+          <button id="newSessionBtn" class="btn btn-secondary" type="button">+ New Report</button>
+        </div>
+      </section>
 
-    <section id="escalationBanner" class="escalation-banner hidden" role="alert">
-      <div class="escalation-icon">!</div>
-      <div class="escalation-body">
-        <h2>OUTBREAK ESCALATION FLAGGED — CONTACT AGRICULTURE OFFICER NOW</h2>
-        <p id="escalationActionText"></p>
-        <ul id="escalationSignsList"></ul>
-        <p class="guideline-note" id="escalationGuidelineRef"></p>
-      </div>
-    </section>
+      <section id="escalationBanner" class="escalation-banner hidden" role="alert" aria-label="Outbreak alert">
+        <div class="escalation-icon">!</div>
+        <div class="escalation-body">
+          <h2>OUTBREAK ESCALATION FLAGGED — CONTACT AGRICULTURE OFFICER NOW</h2>
+          <p id="escalationActionText"></p>
+          <ul id="escalationSignsList"></ul>
+          <p class="guideline-note" id="escalationGuidelineRef"></p>
+        </div>
+      </section>
 
-    <main class="main-grid">
+      <div class="main-grid">
       <!-- Left Column: Push-to-Talk & Conversation -->
       <section class="card ptt-panel">
         <div class="ptt-header">
@@ -134,7 +147,7 @@
         </div>
 
         <div class="progress-wrap">
-          <div id="progressBar" class="progress-fill" style="width: 0%"></div>
+          <div id="progressBar" class="progress-fill"></div>
         </div>
         <div class="progress-text" id="progressText">0 of 6 fields captured</div>
 
@@ -176,17 +189,18 @@
           Escalation rules cited from ICAR-NRIIPM / DPPQS NPSS.
         </div>
       </section>
-    </main>
+      </div>
 
-    <section class="card reports-history">
-      <div class="history-header">
-        <h2>Logged Field Reports</h2>
-        <button id="refreshReportsBtn" class="btn btn-secondary btn-sm" type="button">Refresh</button>
-      </div>
-      <div id="reportsList" class="reports-list">
-        <p class="hint">No saved reports yet. Complete or trigger an escalation to save automatically.</p>
-      </div>
-    </section>
+      <section class="card reports-history" aria-label="Logged field reports">
+        <div class="history-header">
+          <h2>Logged Field Reports</h2>
+          <button id="refreshReportsBtn" class="btn btn-secondary btn-sm" type="button">Refresh</button>
+        </div>
+        <div id="reportsList" class="reports-list">
+          <p class="hint">No saved reports yet. Complete or trigger an escalation to save automatically.</p>
+        </div>
+      </section>
+    </main>
   </div>
 
   <audio id="ttsAudioPlayer" class="hidden"></audio>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#145c30"/>
+  <rect x="60" y="60" width="1080" height="510" rx="28" fill="#f4f7f2"/>
+  <rect x="110" y="120" width="96" height="96" rx="20" fill="#145c30"/>
+  <text x="158" y="182" font-family="system-ui, sans-serif" font-size="42" font-weight="800" fill="#ffffff" text-anchor="middle">KV</text>
+  <text x="235" y="166" font-family="system-ui, sans-serif" font-size="52" font-weight="800" fill="#142113">KrishiVaani</text>
+  <text x="235" y="212" font-family="system-ui, sans-serif" font-size="26" font-weight="600" fill="#3a4a38">Voice Crop-Health Log for Farmers · Hack Odisha 6.0 (PS1)</text>
+  <text x="110" y="315" font-family="system-ui, sans-serif" font-size="30" font-weight="700" fill="#145c30">• Multilingual Push-to-Talk in Noisy Fields (Prisma v3.0)</text>
+  <text x="110" y="375" font-family="system-ui, sans-serif" font-size="30" font-weight="700" fill="#145c30">• Structured 6-Field Report + Voice Read-Back &amp; Corrections</text>
+  <text x="110" y="435" font-family="system-ui, sans-serif" font-size="30" font-weight="700" fill="#a61616">• Real-Time Outbreak Escalation Alerts (ICAR-NRIIPM / NPSS)</text>
+</svg>

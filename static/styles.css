@@ -1,14 +1,14 @@
 :root {
   --bg: #f4f7f2;
   --surface: #ffffff;
-  --border: #d7e2d0;
-  --text: #162415;
-  --muted: #526350;
-  --primary: #1b6b3a;
-  --primary-dark: #134d29;
-  --danger: #b91c1c;
+  --border: #c9d7c0;
+  --text: #142113;
+  --muted: #3a4a38;
+  --primary: #145c30;
+  --primary-dark: #0f4524;
+  --danger: #a61616;
   --danger-bg: #fef2f2;
-  --warn: #b45309;
+  --warn: #8a3f06;
   --warn-bg: #fffbeb;
   --ok-bg: #ecfdf5;
 }
@@ -204,6 +204,12 @@ select, input[type="text"] {
   display: none !important;
 }
 
+.main-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 .main-grid {
   display: grid;
   grid-template-columns: 1.08fr 1fr;
@@ -211,7 +217,13 @@ select, input[type="text"] {
 }
 
 @media (max-width: 840px) {
-  .main-grid {
+  .main-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.main-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -246,7 +258,7 @@ select, input[type="text"] {
   min-height: 92px;
   border: none;
   border-radius: 16px;
-  background: linear-gradient(135deg, #1b6b3a, #248a4c);
+  background: linear-gradient(135deg, #12522b, #176636);
   color: #fff;
   display: flex;
   flex-direction: column;
@@ -404,6 +416,7 @@ select, input[type="text"] {
 }
 
 .progress-fill {
+  width: 0%;
   height: 100%;
   background: var(--primary);
   transition: width 0.25s ease;
@@ -455,7 +468,7 @@ select, input[type="text"] {
 }
 
 .field-item dd.empty {
-  color: #8b9a88;
+  color: #445342;
   font-weight: 400;
   font-style: italic;
 }
